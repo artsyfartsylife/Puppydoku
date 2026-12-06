@@ -13,6 +13,7 @@ import { TAUNTS, TAUNT_FROM, TauntBag } from './taunts.js';
 import { critterSVG, critterDefs, fireRingSVG, CRITTER, PLURAL, VARIANTS } from './critters.js';
 import { Sound, MODES, MODE_LABELS } from './audio.js';
 import { TRACKS, trackFor } from './music.js';
+import { songFor } from './moods.js';
 import { mulberry32, hashSeed } from './rng.js';
 
 export const SAVE = 'puppydoku';
@@ -241,7 +242,9 @@ export class Game {
     this.buildTokens();
     this.layout();
     this.updateHud();
-    this.sound.setTrack(trackFor(level));
+    const mood = songFor(this.diff, level);
+    if (mood) this.sound.setTrack(mood.index, mood.style);
+    else this.sound.setTrack(trackFor(level), 'easy');
     this.saveMarks();
   }
 
@@ -369,7 +372,9 @@ export class Game {
     e.sound.classList.toggle('off', this.soundMode === 'off');
     e.auto.textContent = 'Auto ✕: ' + (this.autoX ? 'On' : 'Off');
     e.auto.classList.toggle('off', !this.autoX);
-    e.playing.textContent = this.soundMode === 'music' ? '♪ ' + TRACKS[trackFor(level)].name : '';
+    const mood = songFor(this.diff, level);
+    const piece = mood ? mood.song : TRACKS[trackFor(level)];
+    e.playing.textContent = this.soundMode === 'music' ? '♪ ' + piece.name : '';
   }
 
   layout() {

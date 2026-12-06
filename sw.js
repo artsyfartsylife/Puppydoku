@@ -1,7 +1,7 @@
 // Offline support. App files are fetched fresh when online (so updates show
 // up at once) and served from the cache when offline. Bump VERSION on every
 // release.
-const VERSION = 'puppydoku-v5';
+const VERSION = 'puppydoku-v6';
 
 const ASSETS = [
   './',
@@ -17,12 +17,16 @@ const ASSETS = [
   './js/taunts.js',
   './js/audio.js',
   './js/music.js',
+  './js/moods.js',
   './js/rng.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   ...[39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78].map((m) => './sounds/p' + m + '.mp3'),
+  ...['s_glock', 's_vibe', 's_vibe2', 's_bell', 's_gong', 's_glass', 's_bowcym', 'm_gtr', 'm_mute', 'm_kick', 'm_snare', 'm_hat', 'm_crash', 'm_tom'].map(
+    (f) => './sounds/' + f + '.mp3'
+  ),
 ];
 
 self.addEventListener('install', () => self.skipWaiting());
