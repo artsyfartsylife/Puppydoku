@@ -8,6 +8,7 @@ A calm logic puzzle for iPhone: find one puppy in every row, every column and ev
 - Press and slide to mark several ✕s at once.
 - Unlimited guesses and hints. 200 levels each in Easy, Medium and Hard; every level has exactly one answer.
 - Easy hunts puppies, Medium hunts snakes that strike when found, Hard hunts dragons that breathe fire.
+- Miss too often and the critter speaks up: the puppy cheers you on (from the 2nd miss), the snake doubts you (2nd miss), the dragon gets rude (3rd miss). The line fades on its own.
 
 ## Credits
 

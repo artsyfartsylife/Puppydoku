@@ -9,6 +9,7 @@
 
 import { LEVELS } from './levels.js';
 import { makeShape, newState, place, apply, nextStep, unitInfo } from './logic.js';
+import { TAUNTS, TAUNT_FROM, TauntBag } from './taunts.js';
 import { critterSVG, critterDefs, fireRingSVG, CRITTER, PLURAL, VARIANTS } from './critters.js';
 import { Sound, MODES, MODE_LABELS } from './audio.js';
 import { TRACKS, trackFor } from './music.js';
@@ -99,6 +100,7 @@ export class Game {
     this.win = opts.window || window;
     this.doc = this.win.document;
     const $ = (id) => this.doc.getElementById(id);
+    this.taunts = new TauntBag();
     this.el = {
       board: $('board'),
       wrap: $('board-wrap'),
@@ -118,6 +120,7 @@ export class Game {
       next: $('btn-next'),
       playing: $('now-playing'),
       toast: $('toast'),
+      taunt: $('taunt'),
       hint: $('btn-hint'),
     };
     this.sound = opts.sound || new Sound({ window: this.win });
@@ -205,6 +208,7 @@ export class Game {
 
   loadLevel() {
     this.clearTimers();
+    if (this.el.taunt) this.el.taunt.className = '';
     this.done = false;
     this.lastTap = null;
     this.press = null;
@@ -507,6 +511,8 @@ export class Game {
       cl.classList.add('shake');
       this.sound.wrong();
       this.saveMarks();
+      const misses = this.marks.filter((m) => m === 'w').length;
+      if (TAUNTS[this.diff] && misses >= TAUNT_FROM[this.diff]) this.taunt(c);
     }
   }
 
@@ -759,6 +765,23 @@ export class Game {
     this.win.addEventListener('resize', go);
     this.win.addEventListener('orientationchange', () => setTimeout(go, 120));
     if (this.win.visualViewport) this.win.visualViewport.addEventListener('resize', go);
+  }
+
+  // A line from the critter after a wrong guess. It fades on its own and
+  // never takes taps, so play goes on underneath it.
+  taunt(c) {
+    const t = this.el.taunt;
+    if (!t) return;
+    const text = this.taunts.next(this.diff);
+    this.lastTaunt = text;
+    const face = critterSVG(this.kind, this.coats[this.lv.reg[c]], 'tpup');
+    t.innerHTML = `<span class="tface">${face}</span><span class="ttext">${text}</span>`;
+    t.className = '';
+    void t.offsetWidth;
+    t.className = 'show ' + this.kind;
+    this.el.toast.classList.remove('show');
+    clearTimeout(this.tauntTimer);
+    this.tauntTimer = setTimeout(() => (t.className = ''), 4000);
   }
 
   toast(text, ms = 1400) {

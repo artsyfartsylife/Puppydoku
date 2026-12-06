@@ -109,3 +109,27 @@ test('easy is a puppy, medium a snake, hard a dragon', () => {
     assert.ok(h.game.el.how.innerHTML.endsWith(`place a ${kind}`));
   }
 });
+
+test('wrong guesses bring a line from the critter at the right miss', () => {
+  for (const [diff, from] of [['easy', 2], ['medium', 2], ['hard', 3]]) {
+    const h = makeGame({ diff });
+    const wrong = [];
+    for (let c = 0; wrong.length < 4; c++) if (!h.game.lv.sol.has(c)) wrong.push(c);
+    const seen = [];
+    wrong.forEach((c, k) => {
+      h.game.lastTaunt = null;
+      h.advance(1000);
+      tapCell(h, c);
+      h.advance(100);
+      tapCell(h, c);
+      assert.equal(h.game.marks[c], 'w');
+      if (k + 1 < from) assert.equal(h.game.lastTaunt, null, `${diff}: quiet on miss ${k + 1}`);
+      else {
+        assert.ok(h.game.lastTaunt, `${diff}: line on miss ${k + 1}`);
+        seen.push(h.game.lastTaunt);
+      }
+    });
+    for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1]);
+    assert.ok(h.game.el.taunt.className.startsWith('show'));
+  }
+});

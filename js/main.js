@@ -26,7 +26,7 @@ function showError(e) {
   t.classList.add('show');
 }
 
-import('./game.js?v=3')
+import('./game.js?v=4')
   .then(({ Game }) => {
     const game = new Game();
     window.__game = game;

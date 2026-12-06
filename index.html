@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./css/style.css?v=3">
+  <link rel="stylesheet" href="./css/style.css?v=4">
 </head>
 <body>
   <header id="hud">
@@ -55,7 +55,7 @@
       <div class="rule"><span class="ri ri-touch" aria-hidden="true"></span><span>No touching, even corners</span></div>
     </div>
     <p id="how">Tap to mark <b>✕</b> · Double-tap to place a puppy</p>
-    <div id="tokens" aria-label="Puppies found"></div>
+    <div id="tokens" aria-label="Found so far"></div>
     <div id="board-wrap"><div id="board" role="grid" aria-label="Puzzle"></div><div id="fx"></div></div>
   </main>
 
@@ -66,8 +66,9 @@
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="taunt" aria-live="polite"></div>
   <div id="turn" class="turn" aria-live="polite"><div class="turn-icon"></div><p>Turn your phone upright to play</p></div>
   <noscript><p class="noscript">Puppydoku needs JavaScript.</p></noscript>
-  <script type="module" src="./js/main.js?v=3"></script>
+  <script type="module" src="./js/main.js?v=4"></script>
 </body>
 </html>
