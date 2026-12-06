@@ -401,7 +401,12 @@ export class Game {
     const b = this.el.board;
     b.addEventListener('pointerdown', (ev) => {
       this.sound.unlock();
-      this.closeTray();
+      // A tap while the options are open only closes them.
+      if (this.el.tray.classList.contains('open')) {
+        this.closeTray();
+        ev.preventDefault();
+        return;
+      }
       if (this.done) {
         this.goNext();
         return;
@@ -737,6 +742,31 @@ export class Game {
       this.hint();
     });
     this.win.addEventListener('pointerdown', () => this.sound.unlock(), { capture: true });
+    // Tapping anywhere outside the open options closes them, and that tap
+    // does nothing else (no ✕, no guess, no hint).
+    this.win.addEventListener(
+      'pointerdown',
+      (ev) => {
+        if (!e.tray.classList.contains('open')) return;
+        const t = ev.target;
+        if (t && t.closest && (t.closest('#tray') || t.closest('#btn-settings'))) return;
+        this.closeTray();
+        this.eatClickUntil = this.win.performance.now() + 700;
+        ev.stopPropagation();
+        if (ev.cancelable) ev.preventDefault();
+      },
+      { capture: true },
+    );
+    this.win.addEventListener(
+      'click',
+      (ev) => {
+        if (!this.eatClickUntil || this.win.performance.now() > this.eatClickUntil) return;
+        this.eatClickUntil = 0;
+        ev.stopPropagation();
+        ev.preventDefault();
+      },
+      { capture: true },
+    );
     this.doc.addEventListener('visibilitychange', () => {
       if (this.doc.visibilityState === 'hidden') {
         this.saveMarks();

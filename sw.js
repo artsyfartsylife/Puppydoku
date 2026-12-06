@@ -1,7 +1,7 @@
 // Offline support. App files are fetched fresh when online (so updates show
 // up at once) and served from the cache when offline. Bump VERSION on every
 // release.
-const VERSION = 'puppydoku-v4';
+const VERSION = 'puppydoku-v5';
 
 const ASSETS = [
   './',

@@ -133,3 +133,14 @@ test('wrong guesses bring a line from the critter at the right miss', () => {
     assert.ok(h.game.el.taunt.className.startsWith('show'));
   }
 });
+
+test('a tap on the board while options are open only closes them', () => {
+  const h = makeGame();
+  h.game.el.tray.classList.add('open');
+  tapCell(h, 0);
+  assert.equal(h.game.el.tray.classList.contains('open'), false);
+  assert.equal(h.game.marks[0], '');
+  h.advance(1000);
+  tapCell(h, 0);
+  assert.equal(h.game.marks[0], 'x');
+});
