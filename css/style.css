@@ -219,7 +219,7 @@ html, body {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
   pointer-events: none;
 }
-.cell.wrong .tile { background: #f26b6b; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
+.cell.wrong .tile { background: #e5484d; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
 .cell.lit .tile { filter: brightness(1.08) saturate(1.25); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.95); }
 .cell.ping .tile { animation: ping 0.9s ease 2; }
 @keyframes ping { 50% { filter: brightness(1.15); box-shadow: inset 0 0 0 3px #ffffff; } }
