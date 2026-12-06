@@ -9,7 +9,7 @@
 
 import { LEVELS } from './levels.js';
 import { makeShape, newState, place, apply, nextStep, unitInfo } from './logic.js';
-import { puppySVG, puppyDefs, COATS } from './puppy.js';
+import { critterSVG, critterDefs, fireRingSVG, CRITTER, PLURAL, VARIANTS } from './critters.js';
 import { Sound, MODES, MODE_LABELS } from './audio.js';
 import { TRACKS, trackFor } from './music.js';
 import { mulberry32, hashSeed } from './rng.js';
@@ -193,7 +193,7 @@ export class Game {
 
   // ---- start ------------------------------------------------------------
   start() {
-    this.doc.body.insertAdjacentHTML('afterbegin', puppyDefs());
+    this.doc.body.insertAdjacentHTML('afterbegin', critterDefs());
     const icons = this.doc.querySelectorAll('#rules .ri');
     ['color', 'line', 'touch'].forEach((k, i) => icons[i] && (icons[i].innerHTML = RULE_ICONS[k]));
     this.sound.setMode(this.soundMode);
@@ -218,7 +218,10 @@ export class Game {
     this.colors = colorRegions(n, reg, seed);
     // a different puppy for each color, shuffled per level
     const rnd = mulberry32(seed ^ 0x9e3779b9);
-    const coats = [...COATS.keys()];
+    this.kind = CRITTER[this.diff] || 'puppy';
+    for (const k of Object.values(CRITTER)) this.el.play.classList.remove('theme-' + k);
+    this.el.play.classList.add('theme-' + this.kind);
+    const coats = [...Array(VARIANTS).keys()];
     for (let i = coats.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
       [coats[i], coats[j]] = [coats[j], coats[i]];
@@ -304,7 +307,7 @@ export class Game {
       c.mark.innerHTML = X_SVG;
     } else {
       c.mark.className = 'mark pup';
-      c.mark.innerHTML = puppySVG(this.coats[this.lv.reg[i]]);
+      c.mark.innerHTML = critterSVG(this.kind, this.coats[this.lv.reg[i]]);
     }
   }
 
@@ -312,7 +315,7 @@ export class Game {
     const { n } = this.lv;
     let html = '';
     for (let g = 0; g < n; g++) {
-      html += `<div class="token" data-g="${g}" style="background:${this.colors[g]}">${puppySVG(this.coats[g])}</div>`;
+      html += `<div class="token" data-g="${g}" style="background:${this.colors[g]}">${critterSVG(this.kind, this.coats[g])}</div>`;
     }
     this.el.tokens.innerHTML = html;
     this.tokenEls = [...this.el.tokens.children];
@@ -343,6 +346,7 @@ export class Game {
     const e = this.el;
     const level = this.level;
     e.level.textContent = 'Level ' + level;
+    if (e.how) e.how.innerHTML = `Tap to mark <b>✕</b> · Double-tap to place a ${this.kind}`;
     e.diff.textContent = this.diff.charAt(0).toUpperCase() + this.diff.slice(1);
     e.diff.className = this.diff;
     for (const btn of this.doc.querySelectorAll('#tray [data-diff]')) {
@@ -513,20 +517,21 @@ export class Game {
     const r = Math.floor(c / n);
     const col = c % n;
     const d = this.doc.createElement('div');
-    d.className = 'burst';
+    d.className = 'burst ' + this.kind;
     d.style.left = pad + col * size + 'px';
     d.style.top = pad + r * size + 'px';
     d.style.width = size + 'px';
     d.style.height = size + 'px';
     d.style.setProperty('--c', this.colors[this.lv.reg[c]]);
-    d.innerHTML = '<div class="glow"></div>' + puppySVG(this.coats[this.lv.reg[c]]);
+    const ring = this.kind === 'dragon' ? '<div class="flames">' + fireRingSVG() + '</div>' : '';
+    d.innerHTML = '<div class="glow"></div>' + ring + critterSVG(this.kind, this.coats[this.lv.reg[c]]);
     const mark = this.cells[c].mark;
     mark.style.visibility = 'hidden';
     this.el.fx.appendChild(d);
     this.later(() => {
       mark.style.visibility = '';
       d.remove();
-    }, 640);
+    }, this.kind === 'puppy' ? 640 : 780);
   }
 
   hop(c) {
@@ -556,7 +561,7 @@ export class Game {
       });
     }, 380);
     const total = LEVELS[diff].length;
-    this.toast(level >= total ? `You found every ${diff} puppy!` : `Level ${level} done!`, 1500);
+    this.toast(level >= total ? `You found every ${diff} ${PLURAL[this.kind] || 'puppies'}!` : `Level ${level} done!`, 1500);
     this.later(() => this.goNext(), 1700);
   }
 
@@ -576,14 +581,14 @@ export class Game {
     this.unlight();
     this.lastTap = null;
     const { n, sol } = this.lv;
-    // An X sitting on a puppy's real spot is fixed first.
+    // An X sitting on a real spot is fixed first.
     for (let i = 0; i < n * n; i++) {
       if ((this.marks[i] === 'x' || this.marks[i] === 'a') && sol.has(i)) {
         this.marks[i] = '';
         this.drawCell(i);
         this.light([i], true);
         this.sound.hint();
-        this.toast('This ✕ was on a puppy’s spot, so I cleared it.', 2600);
+        this.toast(`This ✕ was on a ${this.kind}’s spot, so I cleared it.`, 2600);
         this.saveMarks();
         return;
       }
@@ -632,7 +637,7 @@ export class Game {
       }
     }
     if (best >= 0) {
-      this.toast('Here’s one puppy to get you going.', 2200);
+      this.toast(`Here’s one ${this.kind} to get you going.`, 2200);
       this.guess(best, true);
     }
   }
@@ -646,18 +651,18 @@ export class Game {
     if (st.tech === 2) {
       const k = unitInfo(this.shape, st.unit).kind;
       const what = k === 'row' ? 'this row’s' : k === 'col' ? 'this column’s' : 'this color’s';
-      return `Wherever ${what} puppy goes, the new ✕ spots get ruled out.`;
+      return `Wherever ${what} ${this.kind} goes, the new ✕ spots get ruled out.`;
     }
     if (st.tech === 3) {
       const k = st.units.length;
       const a = unitInfo(this.shape, st.units[0]).kind;
       const t = unitInfo(this.shape, st.targets[0]).kind;
       const lines = t === 'row' ? 'rows' : 'columns';
-      if (a === 'color') return `These ${k} colors only fit in ${k} ${lines}, so nothing else in those ${lines} can have a puppy.`;
+      if (a === 'color') return `These ${k} colors only fit in ${k} ${lines}, so nothing else in those ${lines} can have a ${this.kind}.`;
       const al = a === 'row' ? 'rows' : 'columns';
       return `These ${k} ${al} only touch ${k} colors, so the rest of those colors is ruled out.`;
     }
-    return 'A puppy there would leave a row, column or color with no spot at all.';
+    return `A ${this.kind} there would leave a row, column or color with no spot at all.`;
   }
 
   light(cells, ping = false) {

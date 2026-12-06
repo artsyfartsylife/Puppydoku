@@ -93,3 +93,19 @@ test('progress is saved and comes back', () => {
   const h2 = makeGame({ store: h.store });
   assert.equal(h2.game.marks[3], 'x');
 });
+
+test('easy is a puppy, medium a snake, hard a dragon', () => {
+  for (const [diff, kind] of [['easy', 'puppy'], ['medium', 'snake'], ['hard', 'dragon']]) {
+    const h = makeGame({ diff });
+    assert.equal(h.game.kind, kind);
+    const c = [...h.game.lv.sol][0];
+    tapCell(h, c);
+    h.advance(150);
+    tapCell(h, c);
+    assert.equal(h.game.marks[c], 'p');
+    const html = h.game.cells[c].mark.innerHTML;
+    if (kind === 'puppy') assert.ok(!/snake|dragon/.test(html));
+    else assert.ok(html.includes(`class="pup ${kind}"`), `${diff} shows a ${kind}`);
+    assert.ok(h.game.el.how.innerHTML.endsWith(`place a ${kind}`));
+  }
+});

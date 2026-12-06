@@ -1,7 +1,7 @@
 // Offline support. App files are fetched fresh when online (so updates show
 // up at once) and served from the cache when offline. Bump VERSION on every
 // release.
-const VERSION = 'puppydoku-v2';
+const VERSION = 'puppydoku-v3';
 
 const ASSETS = [
   './',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/logic.js',
   './js/levels.js',
   './js/puppy.js',
+  './js/critters.js',
   './js/audio.js',
   './js/music.js',
   './js/rng.js',
