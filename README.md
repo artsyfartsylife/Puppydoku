@@ -1,5 +1,7 @@
 # Puppydoku
 
+Play: https://artsyfartsylife.github.io/puppydoku/
+
 A calm logic puzzle for iPhone: find one puppy in every row, every column and every color. Puppies never touch, not even at a corner.
 
 - Tap a square to mark an ✕. Double-tap to place a puppy: right shows the puppy, wrong turns the square red.
